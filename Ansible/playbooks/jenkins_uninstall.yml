@@ -1,0 +1,40 @@
+---
+  - name: Install Jenkins
+    hosts: all
+    become: true
+    tasks:
+
+      - name: Stop Jenkins Service
+        service:
+           name: jenkins
+           state: stopped
+
+
+      - name: Uninstall Jenkins
+        yum:
+           name: jenkins
+           state: absent
+
+
+      - name: Delete Elasticsearch GPG key
+        rpm_key:
+           key: https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+           state: absent
+
+
+
+      - name: Uninstall Java for RedHat
+        yum:
+          name: java-21
+          state: absent
+        when: ansible_os_family == "RedHat"
+
+
+      - name: Uninstall Java for Debian
+        yum:
+           name: openjdk-21-jdk
+           state: absent
+        when: ansible_os_family == "Debian"
+
+
+

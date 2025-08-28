@@ -1,0 +1,10 @@
+---
+ - name: to create user
+   hosts: all
+   become: true
+
+   tasks:
+     - name: create user {{user}}
+       user:
+          name: "{{user}}"
+          state: present

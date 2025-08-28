@@ -1,0 +1,47 @@
+---
+  - name: Install Jenkins
+    hosts: all
+    become: true
+
+    tasks: 
+       - name: Install Java for RedHat
+         yum:
+          name: java-21
+          state: present
+         when: ansible_os_family == "RedHat"
+
+
+       - name: Install Java for RedHat
+         yum:
+           name: openjdk-21-jdk
+           state: present
+         when: ansible_os_family == "Debian"
+
+
+
+       - name: Download Jenkins in Yum Repo
+         get_url:
+           url: https://pkg.jenkins.io/redhat-stable/jenkins.repo
+           dest: /etc/yum.repos.d/jenkins.repo
+
+
+       - name: Import Elasticsearch GPG key
+         rpm_key:
+           key: https://pkg.jenkins.io/redhat-stable/jenkins.io-2023.key
+           state: present
+
+
+       - name: Install Jenkins
+         yum:
+           name: jenkins
+           state: present
+         notify: Start Jenkins
+
+
+    handlers:
+       - name: Start Jenkins
+         service:
+           name: jenkins
+           state: started
+           enabled: yes
+

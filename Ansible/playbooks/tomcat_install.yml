@@ -1,0 +1,40 @@
+---
+  - name: Tomcat Installation
+    hosts: all
+    become: true
+
+    tasks: 
+      
+      - name: install java n redhat
+        yum:
+          name: java-11
+          state: present
+        when: ansible_os_family == "RedHat"
+
+      - name: install java in debian
+        yum:
+          name: default-jdk 
+          state: present
+        when: ansible_os_family == "Debian"
+
+
+      - name: download tomcat
+        get_url: 
+              url: https://dlcdn.apache.org/tomcat/tomcat-9/v9.0.108/bin/apache-tomcat-9.0.108.tar.gz
+              dest: /opt
+              mode: 0777
+        
+
+      - name: Unzip Tomcat package
+        unarchive:
+            src: /opt/apache-tomcat-9.0.108.tar.gz
+            dest: /opt
+            remote_src: yes
+  
+
+      - name: Start Tomcat server
+        shell: ./startup.sh
+        args:
+          chdir: /opt/apache-tomcat-9.0.108/bin/
+      
+

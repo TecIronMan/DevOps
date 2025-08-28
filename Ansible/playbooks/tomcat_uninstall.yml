@@ -1,0 +1,38 @@
+---
+  - name: Tomcat Installation
+    hosts: all
+    become: true
+
+    tasks:
+
+      - name: Stop Tomcat server
+        shell: ./shutdown.sh
+        args:
+          chdir: /opt/apache-tomcat-9.0.108/bin/
+
+
+      - name: Remove Tomcat file
+        file:
+          path: /opt/apache-tomcat-9.0.108
+          state: absent
+
+      - name: Remove Tomcat Archive File
+        file:
+          path: /opt/apache-tomcat-9.0.108.tar.gz
+          state: absent
+
+
+      - name: Uninstall java n redhat
+        yum:
+          name: java-11
+          state: absent
+        when: ansible_os_family == "RedHat"
+
+      - name: Uninstall java in debian
+        yum:
+          name: default-jdk
+          state: absent
+        when: ansible_os_family == "Debian"
+
+
+
